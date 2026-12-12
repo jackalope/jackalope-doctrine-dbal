@@ -30,8 +30,10 @@ $config = [
     ],
 ];
 
-if (!array_key_exists(@$argv[1], $config)) {
-    exit('Error:'."\n\t".'Database "'.@$argv[1].'" not supported.'."\n".
+$database = $_SERVER['argv'][1] ?? '';
+
+if (!array_key_exists($database, $config)) {
+    exit('Error:'."\n\t".'Database "'.$database.'" not supported.'."\n".
         'Usage:'."\n\t".'php tests/'.basename(__FILE__).' ['.implode('|', array_keys($config)).']'."\n");
 }
 
@@ -50,14 +52,14 @@ foreach ($nodes as $node) {
     $parent->removeChild($node);
 }
 
-foreach ($config[$argv[1]] as $key => $value) {
+foreach ($config[$database] as $key => $value) {
     $node = $dom->createElement('var');
     $node->setAttribute('name', $key);
     $node->setAttribute('value', $value);
     $parent->appendChild($node);
 }
 
-$destination = str_replace('phpunit.xml.dist', $argv[1].'.phpunit.xml', $source);
+$destination = str_replace('phpunit.xml.dist', $database.'.phpunit.xml', $source);
 $dom->save($destination);
 
 echo 'Created:'."\n\t".realpath($destination)."\n";
